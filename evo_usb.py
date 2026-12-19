@@ -209,6 +209,9 @@ def make_packet(seq, pkt_type, data=b"", session=None, check_type=None):
 
 
 def parse_packet(raw, session=None, check_type=None):
+    # Native runtime diagnostics share the USB stream with Kermit replies.
+    if raw.startswith(b"AT:EVO:") and SOH in raw:
+        raw = raw[raw.index(SOH):]
     if check_type is None:
         check_type = session.check_type if session is not None else 1
     if len(raw) < 4 or raw[0] != SOH or raw[-1] != CR:
