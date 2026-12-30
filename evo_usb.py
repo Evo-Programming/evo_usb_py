@@ -7,7 +7,8 @@ Uses Kermit file transfer protocol over the serial device exposed by the calcula
 
 Usage: python3 evo_usb.py <script.py> [varname]
        python3 evo_usb.py --screenshot [output.png] [mode]
-       python3 evo_usb.py --send-file <file> [auto|ram|archive]
+       python3 evo_usb.py --send-file <file>... [auto|ram|archive]
+       python3 evo_usb.py --send-files <file>... [auto|ram|archive]
        python3 evo_usb.py --get-file <name> [type] [output]
        python3 evo_usb.py --delete-file <name> [type]
        python3 evo_usb.py --send-csv-list <csv> <name> [ram|archive] [overwrite|no-overwrite]
@@ -2186,13 +2187,22 @@ if __name__ == "__main__":
         if len(sys.argv) == 3 and sys.argv[2].isdigit():
             output, mode = "screenshot.png", int(sys.argv[2], 0)
         take_screenshot(output, mode)
-    elif sys.argv[1] == "--send-file":
-        if len(sys.argv) < 3:
-            sys.exit("usage: evo_usb.py --send-file <file> [auto|ram|archive]")
-        target = sys.argv[3].lower() if len(sys.argv) > 3 else "auto"
-        if target not in ("auto", "ram", "archive"):
-            sys.exit("usage: evo_usb.py --send-file <file> [auto|ram|archive]")
-        send_var_file(sys.argv[2], target)
+    elif sys.argv[1] in ("--send-file", "--send-files"):
+        paths = sys.argv[2:]
+        if not paths:
+            sys.exit(f"usage: evo_usb.py {sys.argv[1]} <file>... [auto|ram|archive]")
+        target = "auto"
+        if len(paths) > 1 and paths[-1].lower() in ("auto", "ram", "archive"):
+            target = paths.pop().lower()
+        # Catch missing paths and mistyped targets before sending any files.
+        for path in paths:
+            if not os.path.isfile(path):
+                sys.exit(f"{sys.argv[1]}: not a file: {path}")
+        for path in paths:
+            try:
+                send_var_file(path, target)
+            except TRANSFER_ERROR_EXCEPTIONS as error:
+                sys.exit(f"{sys.argv[1]}: {path}: {error}")
     elif sys.argv[1] == "--get-file":
         if len(sys.argv) < 3:
             sys.exit("usage: evo_usb.py --get-file <name> [type] [output]")

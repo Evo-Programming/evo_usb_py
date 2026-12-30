@@ -19,7 +19,8 @@ Usage: python3 evo_usb.py ...
   <script.py> [varname]                       # to send a python script
   --screenshot [output.png] [mode]            # 0=system screen, 1=no-cursor, 2=with-cursor
   --list-files                                # to get names/type/size/memory
-  --send-file <file> [auto|ram|archive]
+  --send-file <file>... [auto|ram|archive]
+  --send-files <file>... [auto|ram|archive]   # alias for --send-file
   --get-file <name> [type] [output]
   --delete-file <name> [type]
   --send-csv-list <csv> <name> [ram|archive] [overwrite|no-overwrite]
@@ -35,6 +36,19 @@ Usage: python3 evo_usb.py ...
   --key <scancode> [scancode ...]
   --keys <scancode>[,<scancode>...]
 ```
+
+`--send-file` and its alias `--send-files` accept one or more paths, including shell-expanded wildcards:
+
+```bash
+python3 evo_usb.py --send-files build/*.8xv2 archive
+python3 evo_usb.py --send-file build/gsappav.8xv2 build/vargfx.8xv2 archive
+```
+
+The optional final target applies to the whole batch. By default, `auto`
+chooses the destination for each file. Transfers run in order and stop at
+the first error; files already sent remain on the calculator. Use `archive`
+for native programs with companion graphics AppVars: the generated loader
+looks for those assets in Archive.
 
 CSV imports default to RAM and overwrite existing variables. List names may be `L1`-`L6` or a 1-5 character calculator list name; matrix names may be `A`-`J`.
 
